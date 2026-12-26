@@ -29,13 +29,16 @@ button.p{background:var(--sun);color:#234a2c}
 <body><main id="app"></main>
 <script>
 const $=document.getElementById('app'),KEY='kebunkali1';
-let D={m:{},days:[],tested:false};
+const baru=()=>({m:{},days:[],tested:false,h:{},x:{},first:null});
+let D=baru();
 try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const MAX=5,F=[];for(let a=1;a<=MAX;a++)for(let b=a;b<=MAX;b++)F.push([a,b]);
 const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
 const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 const count=c=>F.filter(f=>D.m[key(...f)]===c).length;
+const hafal=k=>D.m[k]==='g'&&(D.h[k]||[]).length>=3;
+const nHafal=()=>F.filter(f=>hafal(key(...f))).length;
 const TRIK=[[1,'Kali 1: hasilnya angka itu sendiri.','1 × 5 = 5'],
 [2,'Kali 2 sama dengan angka itu ditambah dirinya sendiri.','2 × 4 = 4 + 4 = 8'],
 [5,'Kali 5: hitung lompat lima-lima.','5 × 4: 5, 10, 15, 20'],
@@ -44,12 +47,13 @@ const TRIK=[[1,'Kali 1: hasilnya angka itu sendiri.','1 × 5 = 5'],
 let Q=[],i=0,mode='',t0=0,right=0,lock=false;
 
 const ICON={g:'🌻',y:'🌱',r:'🥀'};
-function map(){return '<div class="bed">'+F.map(f=>`<div><b>${ICON[D.m[key(...f)]]||'🌰'}</b>${f[0]}×${f[1]}</div>`).join('')+'</div><p>🌻 mekar (cepat) · 🌱 tumbuh (lambat) · 🥀 perlu disiram (salah) · 🌰 belum ditanam</p>'}
+function map(){return '<div class="bed">'+F.map(f=>`<div><b>${hafal(key(...f))?'🍎':ICON[D.m[key(...f)]]||'🌰'}</b>${f[0]}×${f[1]}</div>`).join('')+'</div><p>🌻 mekar (cepat) · 🌱 tumbuh (lambat) · 🥀 perlu disiram (salah) · 🌰 belum ditanam · 🍎 hafal (cepat di 3 hari berbeda)</p>'}
 function home(){document.onkeydown=null;$.innerHTML=`<h1>Kebun Kali</h1><p>Rawat kebunmu: tiap perkalian yang dikuasai akan berbunga.</p>
 ${D.tested?'<button class="p" id="go">Siram kebun hari ini</button>':'<button class="p" id="test">Tanam benih pertama (15 soal)</button>'}
+${D.days.length>=10?'<button id="panen">Panen raya (ujian akhir)</button>':''}
 <button id="rep">Rapor untuk orang tua</button>
-<div class="c"><h2>${count('g')} dari ${F.length} bunga mekar</h2>${map()}</div><p>Sudah berlatih ${D.days.length} hari.</p>`;
-on('go',lesson);on('test',()=>start('tes',mix(F).map(fact)));on('rep',report)}
+<div class="c"><h2>${count('g')} dari ${F.length} bunga mekar</h2>${map()}</div><p>Musim tanam: hari ke-${Math.min(D.days.length+1,14)} dari 14. Sekitar 10 menit sehari.</p>`;
+on('go',lesson);on('test',()=>start('tes',mix(F).map(fact)));on('rep',report);on('panen',()=>start('panen',mix(F).map(fact)))}
 const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
 
 function fact([a,b]){if(Math.random()<.5)[a,b]=[b,a];return{a,b,ans:a*b}}
@@ -57,11 +61,16 @@ function story(){const n=2+Math.random()*4|0,h=2+Math.random()*4|0,x=[['pot',h],
 return{ans:n*h*1000,text:`Di toko kebun, Dito membeli ${n} ${x[0]}. Harganya Rp${h}.000 per buah. Berapa rupiah yang harus dibayar?`}}
 
 function lesson(){const t=TRIK[D.days.length%TRIK.length];
-$.innerHTML=`<h2>Rahasia tukang kebun</h2><div class="c"><p class="s">${t[1]}</p><p class="q s">${t[2]}</p></div><button class="p" id="go">Coba latihan</button><button id="back">Kembali</button>`;
-on('back',home);on('go',()=>{const rank={r:0,y:1,undefined:2,g:3},r=f=>rank[D.m[key(...f)]];
+$.innerHTML=`<h2>Rahasia tukang kebun</h2><div class="c"><p class="s">${t[1]}</p><p class="q s">${t[2]}</p><div id="dots" aria-hidden="true"></div></div><button id="lagi">Putar animasi lagi</button><button class="p" id="go">Coba latihan</button><button id="back">Kembali</button>`;
+let tm;const play=()=>{const el=document.getElementById('dots');clearInterval(tm);el.textContent='';let n=0;
+tm=setInterval(()=>{if(!el.isConnected||n>=3)return clearInterval(tm);n++;el.insertAdjacentHTML('beforeend',`<div style="text-align:center">${'🌱'.repeat(t[0])} <b>${n*t[0]}</b></div>`)},800)};
+play();on('lagi',play);on('back',home);on('go',()=>{const rank={r:0,y:1,undefined:2,g:3},r=f=>rank[D.m[key(...f)]];
 const own=mix(F.filter(f=>f.includes(t[0]))).sort((a,b)=>r(a)-r(b)).slice(0,5);
 const rest=mix(F.filter(f=>!own.includes(f))).sort((a,b)=>r(a)-r(b)).slice(0,7);
-start('latih',[...mix([...own,...rest]).map(fact),story(),story()])})}
+const x=f=>D.x[key(...f)]||0;
+const warm=mix(F.filter(f=>D.m[key(...f)]==='g')).sort((a,b)=>(D.h[key(...a)]||[]).length-(D.h[key(...b)]||[]).length).slice(0,3);
+const hama=F.filter(f=>x(f)>1).sort((a,b)=>x(b)-x(a)).slice(0,2);
+start('latih',[...warm.map(fact),...mix([...own,...rest,...hama]).map(fact),story(),story()])})}
 
 function start(m,q){mode=m;Q=q;i=0;right=0;ask()}
 function ask(){const q=Q[i];let v='';lock=false;
@@ -76,17 +85,19 @@ t0=Date.now()}
 function check(v){const q=Q[i],ok=v===q.ans,fast=Date.now()-t0<=3000;lock=true;if(ok)right++;
 if(q.a){const k=key(q.a,q.b);
 if(!ok){D.m[k]='r';if(mode==='latih'&&!q.again)Q.push({...q,again:true})}
-else if(!q.again)D.m[k]=fast?'g':'y';save()}
+else if(!q.again)D.m[k]=fast?'g':'y';
+if(!ok||!fast)D.x[k]=(D.x[k]||0)+1;else{D.x[k]=Math.max(0,(D.x[k]||0)-1);const d=new Date().toLocaleDateString('id-ID');D.h[k]=D.h[k]||[];if(!q.again&&!D.h[k].includes(d))D.h[k].push(d)}
+save()}
 document.getElementById('msg').textContent=ok?(q.a&&!fast?'Benar! Nanti kita percepat.':'Benar, hebat!'):`Belum tepat. Jawabannya ${q.ans.toLocaleString('id-ID')}. Tidak apa-apa.`;
 setTimeout(()=>{if(!document.getElementById('msg'))return;++i<Q.length?ask():done()},ok?900:2500)}
 
-function done(){document.onkeydown=null;if(mode==='tes')D.tested=true;else{const d=new Date().toLocaleDateString('id-ID');if(!D.days.includes(d))D.days.push(d)}save();
-$.innerHTML=`<h1>Kebun sudah disiram!</h1><div class="c"><p class="s">${right} dari ${Q.length} jawaban benar.</p>${map()}</div><button class="p" id="back">Ke halaman utama</button>`;on('back',home)}
+function done(){document.onkeydown=null;if(mode==='tes'){D.tested=true;D.first={...D.m}}else{const d=new Date().toLocaleDateString('id-ID');if(!D.days.includes(d))D.days.push(d)}save();
+$.innerHTML=`<h1>Kebun sudah disiram!</h1><div class="c"><p class="s">${right} dari ${Q.length} jawaban benar.</p>${map()}</div>${mode==='panen'?`<div class="c" style="text-align:center"><h2>🏅 Sertifikat Kebun Kali</h2><p>Telah menyelesaikan panen raya perkalian 1–5<br>${right} dari ${Q.length} benar, ${new Date().toLocaleDateString('id-ID')}</p><p>Awal: ${F.filter(f=>(D.first||{})[key(...f)]==='g').length} cepat. Sekarang: ${count('g')} cepat.</p></div>`:''}<button class="p" id="back">Ke halaman utama</button>`;on('back',home)}
 
 function report(){const need=F.filter(f=>['r','y'].includes(D.m[key(...f)])).map(f=>f.join('×')).join(', ')||'belum ada';
-const txt=`Rapor Kebun Kali\nLancar: ${count('g')} dari ${F.length}\nMasih lambat: ${count('y')}\nMasih salah: ${count('r')}\nHari berlatih: ${D.days.length}\nPerlu dilatih: ${need}`;
+const txt=`Rapor Kebun Kali\nLancar: ${count('g')} dari ${F.length}\nHafal: ${nHafal()}\nMasih lambat: ${count('y')}\nMasih salah: ${count('r')}\nHari berlatih: ${D.days.length}\nPerlu dilatih: ${need}`;
 $.innerHTML=`<div class="c" style="white-space:pre-line">${txt}</div><p>Lancar berarti dijawab benar dalam 3 detik.</p><a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Kirim lewat WhatsApp</a><button id="back">Kembali</button><button id="reset">Hapus semua progres</button>`;
-on('back',home);let sure=false;on('reset',e=>{if(!sure){sure=true;e.target.textContent='Ketuk sekali lagi untuk menghapus';return}D={m:{},days:[],tested:false};save();home()})}
+on('back',home);let sure=false;on('reset',e=>{if(!sure){sure=true;e.target.textContent='Ketuk sekali lagi untuk menghapus';return}D=baru();save();home()})}
 home();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
