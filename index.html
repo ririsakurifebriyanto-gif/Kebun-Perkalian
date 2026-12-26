@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kebun Kali</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2f6b3a">
+<style>
+:root{color-scheme:light;--bg:#eef6df;--card:#fff;--ink:#234a2c;--sun:#f6b5c8;--g:#23915a;--y:#f0a81c;--r:#d9434e;--n:#c5d5dd;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#122417;--card:#1d3624;--ink:#eef8e6;--n:#41604a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#122417;--card:#1d3624;--ink:#eef8e6;--n:#41604a}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 ui-rounded,system-ui,sans-serif}
+main{max-width:26rem;margin:auto;padding:16px}
+h1{font-size:2.2rem;margin:0;line-height:1.1}h2{font-size:1.25rem;margin:12px 0 6px}
+.c{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px;margin:12px 0}
+button,a.b{font:800 1.1rem ui-rounded,system-ui,sans-serif;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:14px;padding:10px;width:100%;margin:5px 0;box-shadow:0 4px 0 var(--ink);display:block;box-sizing:border-box;text-align:center;text-decoration:none;cursor:pointer}
+button.p{background:var(--sun);color:#234a2c}
+.q{font-size:3rem;font-weight:800;text-align:center}.s{font-size:1.3rem}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pad button{margin:0;font-size:1.6rem}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;text-align:center;font-size:.75rem}
+.map i{aspect-ratio:1;border-radius:4px;background:var(--n)}
+.map .g,.k.g{background:var(--g)}.map .y,.k.y{background:var(--y)}.map .r,.k.r{background:var(--r)}
+.k{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--n);margin:0 4px 0 10px}
+.bed{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center}.bed div{border-bottom:6px solid #9a6b43;border-radius:8px;font-size:.85rem}.bed b{display:block;font-size:1.8rem}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+const $=document.getElementById('app'),KEY='kebunkali1';
+let D={m:{},days:[],tested:false};
+try{D=Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const MAX=5,F=[];for(let a=1;a<=MAX;a++)for(let b=a;b<=MAX;b++)F.push([a,b]);
+const key=(a,b)=>Math.min(a,b)+'x'+Math.max(a,b);
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const count=c=>F.filter(f=>D.m[key(...f)]===c).length;
+const TRIK=[[1,'Kali 1: hasilnya angka itu sendiri.','1 × 5 = 5'],
+[2,'Kali 2 sama dengan angka itu ditambah dirinya sendiri.','2 × 4 = 4 + 4 = 8'],
+[5,'Kali 5: hitung lompat lima-lima.','5 × 4: 5, 10, 15, 20'],
+[3,'Kali 3: gandakan, lalu tambah angkanya sekali.','3 × 4 = 8 + 4 = 12'],
+[4,'Kali 4: gandakan, lalu gandakan lagi.','4 × 3: 6, lalu 12']];
+let Q=[],i=0,mode='',t0=0,right=0,lock=false;
+
+const ICON={g:'🌻',y:'🌱',r:'🥀'};
+function map(){return '<div class="bed">'+F.map(f=>`<div><b>${ICON[D.m[key(...f)]]||'🌰'}</b>${f[0]}×${f[1]}</div>`).join('')+'</div><p>🌻 mekar (cepat) · 🌱 tumbuh (lambat) · 🥀 perlu disiram (salah) · 🌰 belum ditanam</p>'}
+function home(){document.onkeydown=null;$.innerHTML=`<h1>Kebun Kali</h1><p>Rawat kebunmu: tiap perkalian yang dikuasai akan berbunga.</p>
+${D.tested?'<button class="p" id="go">Siram kebun hari ini</button>':'<button class="p" id="test">Tanam benih pertama (15 soal)</button>'}
+<button id="rep">Rapor untuk orang tua</button>
+<div class="c"><h2>${count('g')} dari ${F.length} bunga mekar</h2>${map()}</div><p>Sudah berlatih ${D.days.length} hari.</p>`;
+on('go',lesson);on('test',()=>start('tes',mix(F).map(fact)));on('rep',report)}
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+
+function fact([a,b]){if(Math.random()<.5)[a,b]=[b,a];return{a,b,ans:a*b}}
+function story(){const n=2+Math.random()*4|0,h=2+Math.random()*4|0,x=[['pot',h],['bibit cabai',h],['pupuk',h]][Math.random()*3|0];
+return{ans:n*h*1000,text:`Di toko kebun, Dito membeli ${n} ${x[0]}. Harganya Rp${h}.000 per buah. Berapa rupiah yang harus dibayar?`}}
+
+function lesson(){const t=TRIK[D.days.length%TRIK.length];
+$.innerHTML=`<h2>Rahasia tukang kebun</h2><div class="c"><p class="s">${t[1]}</p><p class="q s">${t[2]}</p></div><button class="p" id="go">Coba latihan</button><button id="back">Kembali</button>`;
+on('back',home);on('go',()=>{const rank={r:0,y:1,undefined:2,g:3},r=f=>rank[D.m[key(...f)]];
+const own=mix(F.filter(f=>f.includes(t[0]))).sort((a,b)=>r(a)-r(b)).slice(0,5);
+const rest=mix(F.filter(f=>!own.includes(f))).sort((a,b)=>r(a)-r(b)).slice(0,7);
+start('latih',[...mix([...own,...rest]).map(fact),story(),story()])})}
+
+function start(m,q){mode=m;Q=q;i=0;right=0;ask()}
+function ask(){const q=Q[i];let v='';lock=false;
+$.innerHTML=`<p>Soal ${i+1} dari ${Q.length}</p><div class="c">${q.text?`<p class="s">${q.text}</p><button id="say">Dengar soal</button>`:`<div class="q">${q.a} × ${q.b}</div>`}<div class="q" id="v">?</div><p id="msg" role="status"></p></div><div class="pad">${[1,2,3,4,5,6,7,8,9,'Hapus',0,'Jawab'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><button id="back">Berhenti</button>`;
+on('back',home);on('say',()=>{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(q.text);u.lang='id-ID';speechSynthesis.cancel();speechSynthesis.speak(u)});
+const press=k=>{if(lock)return;if(k==='Hapus')v=v.slice(0,-1);else if(k==='Jawab'){if(v)check(+v);return}else if(v.length<6)v+=k;
+document.getElementById('v').textContent=v?(+v).toLocaleString('id-ID'):'?'};
+$.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k==='Hapus'||b.dataset.k==='Jawab'?b.dataset.k:b.dataset.k));
+document.onkeydown=e=>{if(/^\d$/.test(e.key))press(e.key);if(e.key==='Backspace')press('Hapus');if(e.key==='Enter'){e.preventDefault();press('Jawab')}};
+t0=Date.now()}
+
+function check(v){const q=Q[i],ok=v===q.ans,fast=Date.now()-t0<=3000;lock=true;if(ok)right++;
+if(q.a){const k=key(q.a,q.b);
+if(!ok){D.m[k]='r';if(mode==='latih'&&!q.again)Q.push({...q,again:true})}
+else if(!q.again)D.m[k]=fast?'g':'y';save()}
+document.getElementById('msg').textContent=ok?(q.a&&!fast?'Benar! Nanti kita percepat.':'Benar, hebat!'):`Belum tepat. Jawabannya ${q.ans.toLocaleString('id-ID')}. Tidak apa-apa.`;
+setTimeout(()=>{if(!document.getElementById('msg'))return;++i<Q.length?ask():done()},ok?900:2500)}
+
+function done(){document.onkeydown=null;if(mode==='tes')D.tested=true;else{const d=new Date().toLocaleDateString('id-ID');if(!D.days.includes(d))D.days.push(d)}save();
+$.innerHTML=`<h1>Kebun sudah disiram!</h1><div class="c"><p class="s">${right} dari ${Q.length} jawaban benar.</p>${map()}</div><button class="p" id="back">Ke halaman utama</button>`;on('back',home)}
+
+function report(){const need=F.filter(f=>['r','y'].includes(D.m[key(...f)])).map(f=>f.join('×')).join(', ')||'belum ada';
+const txt=`Rapor Kebun Kali\nLancar: ${count('g')} dari ${F.length}\nMasih lambat: ${count('y')}\nMasih salah: ${count('r')}\nHari berlatih: ${D.days.length}\nPerlu dilatih: ${need}`;
+$.innerHTML=`<div class="c" style="white-space:pre-line">${txt}</div><p>Lancar berarti dijawab benar dalam 3 detik.</p><a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Kirim lewat WhatsApp</a><button id="back">Kembali</button><button id="reset">Hapus semua progres</button>`;
+on('back',home);let sure=false;on('reset',e=>{if(!sure){sure=true;e.target.textContent='Ketuk sekali lagi untuk menghapus';return}D={m:{},days:[],tested:false};save();home()})}
+home();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
