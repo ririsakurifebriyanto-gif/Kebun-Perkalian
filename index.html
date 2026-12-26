@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Garasi Kali</title>
+<title>Garasi Perkalian</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#d7263d">
@@ -59,11 +59,11 @@ const ICON={g:'🏎️',y:'🚗',r:'🔧'};
 function map(){return '<div class="bed">'+F.map(f=>`<div><b>${hafal(key(...f))?'🏆':ICON[D.m[key(...f)]]||'📦'}</b>${f[0]}×${f[1]}</div>`).join('')+'</div><p>🏎️ balap (cepat) · 🚗 jalan (lambat) · 🔧 perlu diperbaiki (salah) · 📦 belum dibuka · 🏆 hafal (cepat di 3 hari berbeda)</p>'}
 const aman=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function login(){document.onkeydown=null;
-$.innerHTML=`<h1>Garasi Kali</h1><div class="c" style="text-align:center"><div class="q">🏎️</div><label for="nama" class="s">Siapa nama pembalapnya?</label><input id="nama" maxlength="15" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;font-size:1.4rem;padding:10px;margin:10px 0;border:3px solid var(--ink);border-radius:14px;text-align:center"><button class="p" id="masuk">Masuk garasi</button><p id="info" role="status"></p></div>`;
+$.innerHTML=`<h1>Garasi Perkalian</h1><div class="c" style="text-align:center"><div class="q">🏎️</div><label for="nama" class="s">Siapa nama pembalapnya?</label><input id="nama" maxlength="15" autocomplete="off" style="width:100%;box-sizing:border-box;font:inherit;font-size:1.4rem;padding:10px;margin:10px 0;border:3px solid var(--ink);border-radius:14px;text-align:center"><button class="p" id="masuk">Masuk garasi</button><p id="info" role="status"></p></div>`;
 const el=document.getElementById('nama');el.value=D.nama||'';
 const go=()=>{const n=el.value.trim();if(!n){document.getElementById('info').textContent='Tulis namamu dulu.';return}D.nama=n;save();home()};
 on('masuk',go);el.onkeydown=e=>{if(e.key==='Enter')go()}}
-function home(){document.onkeydown=null;$.innerHTML=`<h1>Garasi Kali</h1><p class="s">Halo, ${aman(D.nama)}!</p><p>Isi garasimu: tiap perkalian yang dikuasai jadi mobil balap.</p>
+function home(){document.onkeydown=null;$.innerHTML=`<h1>Garasi Perkalian</h1><p class="s">Halo, ${aman(D.nama)}!</p><p>Isi garasimu: tiap perkalian yang dikuasai jadi mobil balap.</p>
 ${D.tested?'<button class="p" id="go">Masuk bengkel hari ini</button>':'<button class="p" id="test">Uji mesin pertama (15 soal)</button>'}
 ${D.days.length>=10?'<button id="panen">Grand Prix (ujian akhir)</button>':''}
 <button id="ganti">Ganti nama</button>
@@ -108,10 +108,10 @@ document.getElementById('msg').textContent=ok?(q.a&&!fast?`Benar, ${D.nama}! Nan
 setTimeout(()=>{if(!document.getElementById('msg'))return;++i<Q.length?ask():done()},ok?900:2500)}
 
 function done(){document.onkeydown=null;if(mode==='tes'){D.tested=true;D.first={...D.m}}else{const d=new Date().toLocaleDateString('id-ID');if(!D.days.includes(d))D.days.push(d)}save();
-$.innerHTML=`<h1>Sampai garis finis!</h1><div class="c"><p class="s">${right} dari ${Q.length} jawaban benar.</p>${map()}</div>${mode==='panen'?`<div class="c" style="text-align:center"><h2>🏅 Sertifikat Garasi Kali</h2><p><b>${aman(D.nama)}</b><br>Telah menyelesaikan Grand Prix perkalian 1–5<br>${right} dari ${Q.length} benar, ${new Date().toLocaleDateString('id-ID')}</p><p>Awal: ${F.filter(f=>(D.first||{})[key(...f)]==='g').length} cepat. Sekarang: ${count('g')} cepat.</p></div>`:''}<button class="p" id="back">Ke halaman utama</button>`;on('back',home)}
+$.innerHTML=`<h1>Sampai garis finis!</h1><div class="c"><p class="s">${right} dari ${Q.length} jawaban benar.</p>${map()}</div>${mode==='panen'?`<div class="c" style="text-align:center"><h2>🏅 Sertifikat Garasi Perkalian</h2><p><b>${aman(D.nama)}</b><br>Telah menyelesaikan Grand Prix perkalian 1–5<br>${right} dari ${Q.length} benar, ${new Date().toLocaleDateString('id-ID')}</p><p>Awal: ${F.filter(f=>(D.first||{})[key(...f)]==='g').length} cepat. Sekarang: ${count('g')} cepat.</p></div>`:''}<button class="p" id="back">Ke halaman utama</button>`;on('back',home)}
 
 function report(){const need=F.filter(f=>['r','y'].includes(D.m[key(...f)])).map(f=>f.join('×')).join(', ')||'belum ada';
-const txt=`Rapor Garasi Kali\nNama: ${D.nama}\nLancar: ${count('g')} dari ${F.length}\nHafal: ${nHafal()}\nMasih lambat: ${count('y')}\nMasih salah: ${count('r')}\nHari berlatih: ${D.days.length}\nPerlu dilatih: ${need}`;
+const txt=`Rapor Garasi Perkalian\nNama: ${D.nama}\nLancar: ${count('g')} dari ${F.length}\nHafal: ${nHafal()}\nMasih lambat: ${count('y')}\nMasih salah: ${count('r')}\nHari berlatih: ${D.days.length}\nPerlu dilatih: ${need}`;
 $.innerHTML=`<div class="c" style="white-space:pre-line">${aman(txt)}</div><p>Lancar berarti dijawab benar dalam 3 detik.</p><a class="b" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Kirim lewat WhatsApp</a><button id="back">Kembali</button><button id="reset">Hapus semua progres</button>`;
 on('back',home);let sure=false;on('reset',e=>{if(!sure){sure=true;e.target.textContent='Ketuk sekali lagi untuk menghapus';return}D=baru();save();login()})}
 D.nama?home():login();
